@@ -1,0 +1,8 @@
+# Banco de dados da loja: NUNCA vai para o GitHub
+data/
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+.env
+.claude/

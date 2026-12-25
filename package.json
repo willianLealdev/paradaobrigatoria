@@ -1,0 +1,13 @@
+{
+  "name": "parada-obrigatoria",
+  "version": "1.0.0",
+  "description": "Sistema de estoque, vendas e relatórios da loja Parada Obrigatória (PWA)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

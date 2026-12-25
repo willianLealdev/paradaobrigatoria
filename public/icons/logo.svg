@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Parada Obrigatória">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EF3B3B"/>
+      <stop offset="1" stop-color="#B81D24"/>
+    </linearGradient>
+  </defs>
+  <polygon points="351.7,25 487,160.3 487,351.7 351.7,487 160.3,487 25,351.7 25,160.3 160.3,25" fill="#B81D24"/>
+  <polygon points="342.1,48.1 463.9,169.9 463.9,342.1 342.1,463.9 169.9,463.9 48.1,342.1 48.1,169.9 169.9,48.1" fill="#fff"/>
+  <polygon points="337.1,60.1 451.9,175.1 451.9,336.9 337.1,451.9 174.9,451.9 60.1,336.9 60.1,175.1 174.9,60.1" fill="url(#g)"/>
+  <!-- sacola -->
+  <g fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M222 130 h68 l8 62 h-84 z" fill="#fff" stroke="none"/>
+    <path d="M238 132 v-10 a18 18 0 0 1 36 0 v10"/>
+  </g>
+  <text x="256" y="288" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',Arial,sans-serif" font-weight="900" font-size="88" fill="#fff" letter-spacing="2">PARADA</text>
+  <text x="256" y="346" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',Arial,sans-serif" font-weight="900" font-size="40" fill="#FFD447" letter-spacing="3">OBRIGATÓRIA</text>
+</svg>
