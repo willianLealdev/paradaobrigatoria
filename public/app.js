@@ -424,8 +424,8 @@ async function logout() {
 // ================= Estrutura do app =================
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dash' },
-  { id: 'entrada', label: 'Entrada', icon: 'in' },
-  { id: 'saida', label: 'Saída', icon: 'out' },
+  { id: 'saida', label: 'Venda', icon: 'out' },
+  { id: 'entrada', label: 'Estoque', icon: 'in' },
   { id: 'relatorios', label: 'Relatórios', icon: 'report' },
   { id: 'usuarios', label: 'Usuários', icon: 'users', admin: true },
 ];
@@ -532,7 +532,7 @@ async function viewEntrada(el) {
   const today = startOfDay(new Date());
   const [products, entries] = await Promise.all([loadProducts(), api('GET', `/api/entries?${rangeQuery([addDays(today, -29), addDays(today, 1)])}`)]);
   const isAdmin = state.user.role === 'admin';
-  el.innerHTML = topbar('Entrada de produtos', 'Cadastre produtos novos ou reponha o estoque dos que já existem.') + `
+  el.innerHTML = topbar('Estoque', 'Cadastre produtos novos ou reponha o estoque dos que já existem.') + `
   <div class="grid g-form">
     <div class="card">
       <div class="seg" id="mode" style="margin-bottom:18px">
@@ -681,7 +681,7 @@ async function viewSaida(el) {
   const [products, todaySales] = await Promise.all([loadProducts(), api('GET', `/api/sales?${rangeQuery([today, addDays(today, 1)])}`)]);
   const avail = products.filter((p) => p.qty > 0);
   const sumToday = summarize(todaySales);
-  el.innerHTML = topbar('Saída / Venda', 'Selecione o produto, a quantidade e a forma de pagamento.') + `
+  el.innerHTML = topbar('Venda', 'Selecione o produto, a quantidade e a forma de pagamento.') + `
   <div class="grid g-form">
     <div class="card">
       <form id="saleForm" autocomplete="off">
@@ -834,7 +834,7 @@ async function viewRelatorios(el) {
     ${kpi('Custo do que foi vendido', money(s.cost), 'Quanto você pagou nesses itens', 'blue', 'box')}
     ${kpi('Ticket médio', money(s.ticket), 'Valor médio por venda', 'yellow', 'ticket')}
     ${kpi('Investido em estoque', money(s.invest), `${num(s.entryItems)} unidade(s) que entraram`, 'blue', 'in')}
-    ${kpi('Saídas (itens vendidos)', `${num(s.items)} un.`, `${Object.keys(s.byProduct).length} produto(s) diferente(s)`, 'red', 'out')}
+    ${kpi('Itens vendidos', `${num(s.items)} un.`, `${Object.keys(s.byProduct).length} produto(s) diferente(s)`, 'red', 'out')}
   </div>
   <div class="grid g-2" style="margin-top:18px">
     <div class="card"><div class="card-head"><div><h3>Faturamento × Lucro</h3><p class="card-sub">Por dia no período</p></div>
@@ -852,8 +852,8 @@ async function viewRelatorios(el) {
   </div>
   <div class="card" style="margin-top:18px">
     <div class="card-head"><div class="seg no-print" id="repTab" style="min-width:280px">
-      <button data-tab="vendas" class="${rs.tab === 'vendas' ? 'on' : ''}">${ICON.out} Saídas (${sales.length})</button>
-      <button data-tab="entradas" class="${rs.tab === 'entradas' ? 'on' : ''}">${ICON.in} Entradas (${entries.length})</button></div></div>
+      <button data-tab="vendas" class="${rs.tab === 'vendas' ? 'on' : ''}">${ICON.out} Vendas (${sales.length})</button>
+      <button data-tab="entradas" class="${rs.tab === 'entradas' ? 'on' : ''}">${ICON.in} Estoque (${entries.length})</button></div></div>
     <div class="table-wrap" id="repTable"></div>
   </div>`;
 
