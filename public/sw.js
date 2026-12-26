@@ -1,5 +1,5 @@
 // Service worker: guarda a "casca" do app para abrir rápido e funcionar como app instalado.
-const CACHE = 'parada-v1';
+const CACHE = 'parada-v2';
 const SHELL = ['/', '/index.html', '/styles.css', '/app.js', '/manifest.webmanifest',
   '/icons/logo.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/favicon.png'];
 

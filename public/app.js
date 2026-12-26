@@ -256,6 +256,86 @@ function topProducts(byProduct, limit = 6) {
     <div class="bar-track"><div class="bar-fill" style="width:${Math.max(3, (p.total / max) * 100)}%"></div></div></div>`).join('');
 }
 
+// ================= Busca de produto (digitar para filtrar) =================
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+function highlight(name, words) {
+  const chars = [...name];
+  const n = chars.map((c) => norm(c));
+  if (!words.length || n.some((c) => c.length !== 1)) return esc(name);
+  const flat = n.join(''), mark = new Array(chars.length).fill(false);
+  for (const w of words) {
+    for (let i = flat.indexOf(w); i !== -1; i = flat.indexOf(w, i + 1)) for (let k = i; k < i + w.length; k++) mark[k] = true;
+  }
+  let out = '', open = false;
+  chars.forEach((c, i) => {
+    if (mark[i] && !open) { out += '<mark>'; open = true; }
+    if (!mark[i] && open) { out += '</mark>'; open = false; }
+    out += esc(c);
+  });
+  return out + (open ? '</mark>' : '');
+}
+
+// root: onde o campo aparece; hidden: <input type=hidden> que guarda o id escolhido
+function productPicker(root, hidden, list, { placeholder = 'Digite o nome do produto…', autofocus = false } = {}) {
+  root.innerHTML = `<div class="search"><span>${ICON.search}</span>
+      <input class="input" type="text" placeholder="${esc(placeholder)}" autocomplete="off" role="combobox" aria-expanded="false" ${list.length ? '' : 'disabled'}>
+      <button type="button" class="picker-clear hidden" aria-label="Limpar">×</button></div>
+    <div class="picker-list hidden" role="listbox"></div>`;
+  const inp = $('input', root), box = $('.picker-list', root), clr = $('.picker-clear', root);
+  let items = [], active = 0;
+
+  const close = () => { box.classList.add('hidden'); inp.setAttribute('aria-expanded', 'false'); };
+  const choose = (p) => {
+    hidden.value = p ? p.id : '';
+    inp.value = p ? p.name : '';
+    clr.classList.toggle('hidden', !p);
+    close();
+    hidden.dispatchEvent(new Event('change'));
+  };
+  const render = () => {
+    const words = norm(inp.value).trim().split(/\s+/).filter(Boolean);
+    items = list.filter((p) => words.every((w) => norm(p.name).includes(w))).slice(0, 40);
+    active = Math.min(active, Math.max(0, items.length - 1));
+    box.innerHTML = items.length
+      ? items.map((p, i) => `<button type="button" class="picker-item ${i === active ? 'on' : ''}" data-i="${i}">
+          <span class="pi-name">${highlight(p.name, words)}</span>
+          <span class="pi-meta"><b>${money(p.price_cents)}</b> · <span class="${p.qty <= 3 ? 'down' : ''}">${p.qty} em estoque</span></span></button>`).join('')
+      : `<div class="picker-empty">Nenhum produto encontrado com "${esc(inp.value)}"</div>`;
+    box.classList.remove('hidden');
+    inp.setAttribute('aria-expanded', 'true');
+    box.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+  };
+
+  inp.addEventListener('input', (e) => {
+    e.stopPropagation();
+    active = 0;
+    if (hidden.value) { hidden.value = ''; hidden.dispatchEvent(new Event('change')); }
+    clr.classList.toggle('hidden', !inp.value);
+    render();
+  });
+  inp.addEventListener('focus', () => { if (!hidden.value) render(); else inp.select(); });
+  inp.addEventListener('click', () => { if (box.classList.contains('hidden')) render(); });
+  inp.addEventListener('blur', () => setTimeout(close, 150));
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (box.classList.contains('hidden')) return render();
+      active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % Math.max(1, items.length);
+      render();
+    } else if (e.key === 'Enter') {
+      if (!box.classList.contains('hidden') && items[active]) { e.preventDefault(); choose(items[active]); }
+    } else if (e.key === 'Escape') close();
+  });
+  box.addEventListener('mousedown', (e) => e.preventDefault()); // não perder o foco ao clicar
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-i]');
+    if (b) choose(items[Number(b.dataset.i)]);
+  });
+  clr.addEventListener('click', () => { choose(null); inp.focus(); });
+  if (autofocus && list.length && matchMedia('(min-width: 861px)').matches) setTimeout(() => inp.focus(), 60);
+}
+
 function emptyState(text) { return `<div class="empty">${ICON.box}${esc(text)}</div>`; }
 
 // Dica ao passar o mouse nos gráficos
@@ -462,8 +542,7 @@ async function viewEntrada(el) {
       <form id="entryForm" autocomplete="off">
         <div id="entryErr"></div>
         <label class="f" data-only="new"><span>Nome do produto</span><input class="input" name="name" placeholder="Ex.: Refrigerante lata 350ml" maxlength="120"></label>
-        <label class="f hidden" data-only="restock"><span>Produto</span><select class="input" name="product_id">
-          <option value="">Selecione…</option>${products.map((p) => `<option value="${p.id}">${esc(p.name)} (estoque: ${p.qty})</option>`).join('')}</select></label>
+        <div class="f hidden" data-only="restock"><span>Produto</span><input type="hidden" name="product_id"><div class="picker" id="restockPicker"></div></div>
         <label class="f"><span>Quantidade</span><div class="stepper"><button type="button" data-step="-1">−</button>
           <input class="input" name="qty" type="number" inputmode="numeric" min="0" step="1" value="1"><button type="button" data-step="1">+</button></div></label>
         <div class="row2">
@@ -493,6 +572,7 @@ async function viewEntrada(el) {
   </div>`;
 
   const form = $('#entryForm', el);
+  productPicker($('#restockPicker', el), form.product_id, products, { placeholder: 'Digite o nome do produto…' });
   let mode = 'new';
   const setMode = (m) => {
     mode = m;
@@ -606,9 +686,7 @@ async function viewSaida(el) {
     <div class="card">
       <form id="saleForm" autocomplete="off">
         <div id="saleErr"></div>
-        <label class="f"><span>Produto</span><select class="input" name="product_id">
-          <option value="">${avail.length ? 'Selecione o produto…' : 'Nenhum produto com estoque'}</option>
-          ${avail.map((p) => `<option value="${p.id}">${esc(p.name)} — ${money(p.price_cents)} (${p.qty} em estoque)</option>`).join('')}</select></label>
+        <div class="f"><span>Produto</span><input type="hidden" name="product_id"><div class="picker" id="salePicker"></div></div>
         <div class="info-box hidden" id="prodInfo">
           <div><small>Em estoque</small><b id="piStock">0</b></div>
           <div><small>Valor de venda cadastrado</small><b id="piPrice">R$ 0,00</b></div>
@@ -645,6 +723,8 @@ async function viewSaida(el) {
   </div>`;
 
   const form = $('#saleForm', el);
+  productPicker($('#salePicker', el), form.product_id, avail, {
+    placeholder: avail.length ? 'Digite o nome do produto…' : 'Nenhum produto com estoque', autofocus: true });
   let pay = '', card = '', prod = null;
   const instSel = form.installments;
   const fillInst = () => {
